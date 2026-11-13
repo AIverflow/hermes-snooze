@@ -107,7 +107,7 @@ def report(cells_dir: Path, prev_file: Path, state_out: Path, latest: str, run_u
         with open(secret("GITHUB_STEP_SUMMARY"), "a", encoding="utf-8") as out:
             out.write(text)
     if lines:
-        alert("\n".join(lines + ["", f"Run: {run_url}"]))
+        alert("\n".join(["[snooze]"] + lines + ["", f"Run: {run_url}"]))
     state_out.write_text(json.dumps(cur, indent=1, sort_keys=True))
     return lines
 
