@@ -546,6 +546,36 @@ class ListTest(Base):
         self.assertNotIn("paused", self.run_cmd("list"))
 
 
+class SentenceEndTest(Base):
+    """A snooze text that ends with ? or ! gets no extra dot in the reply."""
+
+    DAILY = dict(first_at="2026-11-07T07:00:00+00:00", every=10, tz="Europe/Paris", days=list(range(7)), span=120)
+
+    def test_one_time_with_then(self):
+        for text, shown in [("Is the mic on?", "Is the mic on?"), ("Go!", "Go!"), ("Wake up", "Wake up.")]:
+            with self.subTest(text=text):
+                s = self.add(text=text, then="start the recording", next_at=NOW.isoformat())
+                self.assertEqual(commands.confirm_snooze(s, NOW), f"✅ Done: {shown} Now: start the recording…")
+
+    def test_one_time_without_then_has_no_dot(self):
+        s = self.add(text="Is the mic on?", next_at=NOW.isoformat())
+        self.assertEqual(commands.confirm_snooze(s, NOW), "✅ Done: Is the mic on?")
+
+    def test_recurring_with_and_without_then(self):
+        for then in (None, "start the recording"):
+            for text, shown in [("Ready?", "Ready?"), ("Go!", "Go!"), ("Wake up", "Wake up.")]:
+                with self.subTest(text=text, then=then):
+                    s = self.add(text=text, then=then, schedule=Schedule(**self.DAILY), next_at=NOW.isoformat())
+                    now_part = f" Now: {then}…" if then else ""
+                    self.assertEqual(
+                        commands.confirm_snooze(s, NOW), f"✅ Done for today: {shown}{now_part} Next: tomorrow 08:00"
+                    )
+
+    def test_start_has_no_double_end(self):
+        s = self.add(state=PENDING, text="Ready?")
+        self.assertTrue(commands.start_snooze(s, NOW).startswith(f"▶️ Started #{s.id}: Ready? "))
+
+
 class OkTest(Base):
     def test_ok_marks_done(self):
         self.add(next_at=NOW.isoformat())

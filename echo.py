@@ -148,6 +148,11 @@ def _answer_words(rule: Any) -> list[str]:
     return [value] if kind in ("word", "emoji") and value else ["Ok"]
 
 
+def end_sentence(text: str) -> str:
+    """`text` with a closing dot, unless it already ends with `.`, `?` or `!`."""
+    return text if text.endswith((".", "?", "!")) else text + "."
+
+
 def invalid_answer_text(snooze: Snooze, typed: str) -> str:
     """The reply to a message that is not an answer: the valid answers, and the commands that always work."""
     quoted = " ".join(typed.split())

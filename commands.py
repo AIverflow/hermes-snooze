@@ -183,17 +183,18 @@ def confirm_snooze(snooze: Snooze, now: datetime, answer: str | None = None) -> 
     """The user confirmed a running snooze: finish its occurrence or re-arm its series."""
     snooze.answer = answer
     answer_text = f" → {answer}" if answer and echo.choice_options(snooze.confirm) else ""
+    done = echo.end_sentence(snooze.text + answer_text)
     if is_recurring(snooze):
         next_at = rearm(snooze, now)
         when = echo.format_when(next_at, snooze.schedule.tz, now)
         if snooze.then:
-            return f"✅ Done for today: {snooze.text}{answer_text}. Now: {snooze.then}… Next: {when}"
-        return f"✅ Done for today: {snooze.text}{answer_text}. Next: {when}"
+            return f"✅ Done for today: {done} Now: {snooze.then}… Next: {when}"
+        return f"✅ Done for today: {done} Next: {when}"
     snooze.state, snooze.next_at = DONE, None
     if snooze.test:
         return echo.TEST_PASSED
     if snooze.then:
-        return f"✅ Done: {snooze.text}{answer_text}. Now: {snooze.then}…"
+        return f"✅ Done: {done} Now: {snooze.then}…"
     return f"✅ Done: {snooze.text}{answer_text}"
 
 
@@ -216,7 +217,7 @@ def start_snooze(snooze: Snooze, now: datetime) -> str:
     snooze.state, snooze.next_at = ACTIVE, snooze.schedule.first_at
     first = echo.from_iso(snooze.schedule.first_at)
     when = f" First reminder: {echo.format_when(first, snooze.schedule.tz, now)}." if first else ""
-    return f"▶️ Started #{snooze.id}: {snooze.text}.{when}"
+    return f"▶️ Started #{snooze.id}: {echo.end_sentence(snooze.text)}{when}"
 
 
 # -- small helpers -------------------------------------------------------------
