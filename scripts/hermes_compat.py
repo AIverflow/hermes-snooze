@@ -37,8 +37,18 @@ def lookup(module: str, name: str):
     return obj
 
 
+def install_moved_module_aliases() -> None:
+    """Let old Hermes module names import, as a running Hermes does at start. Older Hermes has no aliases."""
+    try:
+        from hermes_agent.compat import install
+    except ImportError:
+        return
+    install()
+
+
 def failed_names() -> dict:
     """{name: reason} for every Hermes name that does not import and every hook Hermes does not know."""
+    install_moved_module_aliases()
     failed = {}
     for module, name in HERMES_NAMES:
         try:

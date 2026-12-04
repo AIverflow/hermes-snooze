@@ -1,5 +1,5 @@
 name: snooze
-version: "0.3.2"
+version: "0.3.3"
 description: >-
   A reminder that repeats on your phone until you confirm it, then can hand a follow-up to the agent.
   Zero LLM calls per reminder. Disclosure: (1) a timer task runs in the Hermes gateway and checks due
@@ -14,7 +14,7 @@ description: >-
 author: the023
 homepage: https://github.com/AIverflow/hermes-snooze
 tags: [reminder, gateway, telegram, discord, automation]
-requires_hermes: ">=0.22.7"
+requires_hermes: ">=0.22.7,<0.27.0"
 provides_tools:
   - snooze_create
 provides_hooks:

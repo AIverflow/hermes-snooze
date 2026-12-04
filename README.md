@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/88a98031-fcbe-4a38-b203-22e5a15b81d9
 
 ## Before you start
 
-hermes-snooze sends its reminders through a messaging platform, so **Hermes needs at least one platform configured** (for example Telegram or Discord). Without one there is no chat to remind you in. Requires Hermes Agent 0.22.7 or later and Python 3.11+ (the same as Hermes).
+hermes-snooze sends its reminders through a messaging platform, so **Hermes needs at least one platform configured** (for example Telegram or Discord). Without one there is no chat to remind you in. Requires Hermes Agent 0.22.7 or later, below 0.27.0, and Python 3.11+ (the same as Hermes).
 
 | Platform | Status |
 |---|---|
@@ -129,7 +129,7 @@ Use cron for reports, scripts and agent tasks on a schedule. Use Snooze when som
 - The `pre_gateway_dispatch` hook reads each incoming gateway text message before the agent, for snoozes that have a user; the `post_gateway_admission` hook does the same for snoozes with no user (made from the CLI for a home channel), after Hermes has admitted the sender. They act only in a chat with a running snooze: an answer, or a message that replies to a reminder or comes first after one, is handled by Snooze and does not reach the agent. Everything else passes untouched. The `gateway_platform_event` hook reads Telegram reactions.
 - A `then` action asks the agent to act: your answer is rewritten into the request, or, after a reaction, `/snooze ok` or an answer to a snooze with no user, one agent turn is queued with `inject_message` (needs `allow_gateway_injection`).
 - Data: `snoozes.json` and two lock files in the plugin data folder, and the `notification_platform` setting in `config.yaml`.
-- Two private Hermes names are used (`send_message_tool`, `estop.is_engaged`); a daily GitHub check runs the plugin against new Hermes releases.
+- Two private Hermes names are used (`send_message_tool`, `estop.is_engaged`). Hermes keeps them importable until 0.27, so `requires_hermes` stops below 0.27.0; a daily GitHub check runs the plugin against new Hermes releases.
 
 ## Limits
 
