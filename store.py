@@ -58,6 +58,7 @@ class Schedule:
     tz: str = "UTC"
     days: list[int] | None = None
     span: float | None = None
+    forever: bool = False  # no end time and no reminder cap
 
 
 @dataclass(kw_only=True)

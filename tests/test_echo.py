@@ -244,3 +244,18 @@ class StartStateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForeverEchoTest(unittest.TestCase):
+    def test_forever_echo_says_until_you_answer_and_shows_no_cap(self):
+        sn = Snooze(
+            id=1,
+            text="Renew my passport",
+            created=NOW.isoformat(),
+            target=Target("telegram", "1", "1"),
+            schedule=Schedule(first_at=NOW.isoformat(), every=1440, forever=True),
+            confirm={"kind": "ok", "value": ""},
+        )
+        text = echo.render_echo(sn, NOW, "this chat", 10, timedelta(minutes=10))
+        self.assertIn("every 24 h, until you answer", text)
+        self.assertNotIn("reminders", text)

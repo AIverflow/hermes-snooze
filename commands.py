@@ -560,7 +560,7 @@ class Commands:
         """
         settings = read_settings(self._ctx)
         now = self._now()
-        until = spec.until or spec.first_at + timedelta(minutes=settings.cap_minutes)
+        until = None if spec.forever else spec.until or spec.first_at + timedelta(minutes=settings.cap_minutes)
         active = test or not settings.validate_setup
         record = Snooze(
             text=_no_media_tag(spec.text),
@@ -569,10 +569,11 @@ class Commands:
             schedule=Schedule(
                 first_at=_iso(spec.first_at),
                 every=echo.minutes_value(spec.every or DEFAULT_EVERY),
-                until=_iso(until),
+                until=_iso(until) if until else None,
                 tz=spec.tz,
                 days=sorted(spec.days) if spec.days else None,
-                span=echo.minutes_value(until - spec.first_at) if spec.days else None,
+                span=echo.minutes_value(until - spec.first_at) if spec.days and until else None,
+                forever=spec.forever,
             ),
             confirm={"kind": spec.confirm.kind, "value": spec.confirm.value},
             then=_no_media_tag(spec.then),
@@ -644,6 +645,9 @@ class Commands:
             return {"error": until}
         if until is not None and until <= first_at:
             return {"error": "until must be after first_at."}
+        forever = args.get("forever") is True
+        if forever and until is not None:
+            return {"error": "Use forever or until, not both: forever has no end time."}
 
         if days is not None and first_at.astimezone(zone).weekday() not in days:
             # Move first_at to the next recurrence day; until moves with it, so the span stays the same.
@@ -696,6 +700,7 @@ class Commands:
             tz=settings.timezone,
             days=days,
             platform=via,
+            forever=forever,
         )
         record, settings, now = self._add(spec, target)
         started = record.state == ACTIVE
@@ -989,6 +994,13 @@ TOOL_SCHEMA = {
             "until": {
                 "type": "string",
                 "description": "Stop time, ISO 8601, after first_at. Omit to use the plugin's default cap.",
+            },
+            "forever": {
+                "type": "boolean",
+                "description": (
+                    "Optional. true: keep reminding until the user answers, with no end time and no reminder cap. "
+                    "Not with until."
+                ),
             },
             "recurrence": {
                 "type": "string",

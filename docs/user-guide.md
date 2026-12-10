@@ -7,7 +7,7 @@ For installation and your first snooze, start with the [README](../README.md#sta
 Use `/snooze` followed by the reminder text, a start time or delay, and optional clauses:
 
 ```text
-/snooze <what> (at <time> | in <duration>) [every <duration>] [until <time>] [daily | everyday | weekdays | every <days> | on <day>] [via <platform>] [ok <word> | ok <emoji> | ok <a>|<b>|…] [then <action>]
+/snooze <what> (at <time> | in <duration>) [every <duration>] [until <time> | forever] [daily | everyday | weekdays | every <days> | on <day>] [via <platform>] [ok <word> | ok <emoji> | ok <a>|<b>|…] [then <action>]
 ```
 
 Choose one of `at` or `in`; parentheses and brackets are notation, not text to type. The reminder text can be in any language; clause keywords are English. For a request in plain language, ask Hermes to create the snooze instead of using `/snooze` syntax.
@@ -18,6 +18,7 @@ Choose one of `at` or `in`; parentheses and brackets are notation, not text to t
 | `in <duration>` | First reminder after a delay. |
 | `every <duration>` | Interval between reminders. Defaults to 10 minutes. |
 | `until <time>` | End time: the first such time after the first reminder. Without `until`, `cap_minutes` sets it. See [When a snooze stops](#when-a-snooze-stops). |
+| `forever` | Keep reminding until you answer: no end time and no `cap_reminders` limit. Not with `until`. |
 | `daily` / `everyday` | Start a new occurrence every day (the two words are the same). |
 | `weekdays` | Start a new occurrence Monday to Friday. |
 | `every <days>` | Start a new occurrence each week on listed days (`monday,thursday`, or a range such as `monday-friday`; `mon,thu` and `mon-fri` work too); for example, `/snooze Water plants at 8am every monday,thursday`. It can be combined with `every <duration>`: `every monday every 10m`. |
@@ -38,6 +39,7 @@ The creation reply summarizes the snooze, its schedule and destination. Every re
 | Need | Command | What happens after your answer |
 |---|---|---|
 | Send a quote before the end of the day | `/snooze Send the quote at 16:00 every 15m until 18:00` | `Ok` ends the snooze. |
+| A chore you keep putting off | `/snooze Renew my passport at 9am every 24h forever` | One reminder a day, for as long as it takes; `Ok` ends the snooze. |
 | A weekday routine | `/snooze Pack my bag at 20:00 weekdays every 10m` | `Ok` ends today's occurrence; the next scheduled weekday stays set. |
 | Resume work with the agent when ready | `/snooze Resume this project in 30m ok ready then summarize where we left off and suggest the next step` | `ready` confirms and asks the agent to help you continue in this chat. |
 | Choose dinner, then get suggestions | `/snooze Dinner? at 18:30 ok cook\|takeaway\|restaurant then suggest two dinner ideas based on my answer` | Reply with a number or option; the agent uses your choice for its suggestions. |
@@ -73,6 +75,8 @@ cap_reminders 2      R1    R2     X
 ```
 
 There are three ways out. Your answer ends the occurrence at once. Otherwise it is missed at the end time (`until`, or the first reminder plus `cap_minutes` without `until`), or one `every` after the last reminder allowed by `cap_reminders`, whichever comes first.
+
+A `forever` snooze has no end time and no reminder limit: only your answer, or `/snooze cancel`, ends it. On a recurring `forever` snooze, the next occurrence starts after you answer.
 
 A `later` that lands before the end time only moves the next reminder; the end time stays:
 
@@ -236,7 +240,7 @@ When several platforms have a home channel, `/snooze` alone adds a line saying w
 
 ## Agent tool
 
-The agent can create snoozes with `snooze_create`. It requires `text` and `first_at` (ISO 8601 in local time); `every`, `until`, `recurrence`, `platform` (like `via`), `confirm`, and `then` are optional. `recurrence` accepts `daily` (or `everyday`), `weekdays`, or day lists and ranges. `confirm` accepts `ok`, a word, an emoji, or a `|`-separated choice. Its argument details live in the tool schema in `commands.py`; its response uses the same summary shown for a chat command.
+The agent can create snoozes with `snooze_create`. It requires `text` and `first_at` (ISO 8601 in local time); `every`, `until`, `forever` (true or false), `recurrence`, `platform` (like `via`), `confirm`, and `then` are optional. `recurrence` accepts `daily` (or `everyday`), `weekdays`, or day lists and ranges. `confirm` accepts `ok`, a word, an emoji, or a `|`-separated choice. Its argument details live in the tool schema in `commands.py`; its response uses the same summary shown for a chat command.
 
 ## Lifecycle and stored data
 

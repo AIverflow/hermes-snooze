@@ -19,7 +19,7 @@ MAX_DURATION = timedelta(days=3650)  # about 10 years: far past any real reminde
 # The platforms `via <platform>` accepts. `commands.py` checks the setting and the tool against it too.
 PLATFORMS = ("telegram", "discord")
 
-_KEYWORDS = frozenset({"at", "in", "every", "until", "ok", "via", "then"})
+_KEYWORDS = frozenset({"at", "in", "every", "until", "ok", "via", "then", "forever"})
 _PREPOSITIONS = frozenset({"before", "by", "after", "around", "since", "from", "to"})
 _TIME_CLAUSES = frozenset({"at", "until"})
 _DURATION_CLAUSES = frozenset({"in", "every"})
@@ -64,6 +64,7 @@ EXAMPLE_RECURRING = "/snooze Take my pill at 8am daily"
 EXAMPLE_WEEKLY = "/snooze Water the plants at 8am every monday,thursday"
 EXAMPLE_ON_DAY = "/snooze Call the dentist at 9am on monday"
 EXAMPLE_VIA = "/snooze Water the plants at 8am daily via discord"
+EXAMPLE_FOREVER = "/snooze Renew my passport at 9am every 24h forever"
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,7 @@ class Spec:
     tz: str
     days: frozenset[int] | None = None
     platform: str | None = None  # `via <platform>`: send to that platform's home channel
+    forever: bool = False  # no end time and no reminder cap: reminders go on until answered
 
 
 @dataclass(frozen=True)
@@ -230,6 +232,7 @@ class _Clauses:
     days: frozenset[int] | None = None  # weekly days: `daily`, `weekdays`, `every <days>`
     on_day: int | None = None  # `on <day>`: one time, on the next such day
     platform: str | None = None  # `via <platform>`
+    forever: bool = False
     start: str = ""  # the `at <time>` / `in <duration>` clause as written, for error messages
 
 
@@ -243,7 +246,7 @@ def _bad_length(what: str, duration: timedelta, example: str) -> ParseError | No
 
 
 def _read_clauses(words: list[str], low: list[str]) -> _Clauses | ParseError:
-    """Read ``at``, ``in``, ``every``, ``until``, ``on``, ``via`` and ``ok`` clauses from the end.
+    """Read ``at``, ``in``, ``every``, ``until``, ``on``, ``via``, ``ok`` and ``forever`` clauses from the end.
 
     ``every`` takes a duration (the interval) or weekday names (the weekly days); each can appear once.
 
@@ -261,6 +264,12 @@ def _read_clauses(words: list[str], low: list[str]) -> _Clauses | ParseError:
             if c.confirm is not None:
                 break
             c.confirm = ConfirmRule()
+            c.end -= 1
+            continue
+        if low[c.end - 1] == "forever":
+            if c.forever:
+                break
+            c.forever = True
             c.end -= 1
             continue
         if c.end < 2:
@@ -457,6 +466,8 @@ def parse(text: str, now: datetime, tz: str | _tzinfo) -> Spec | ParseError:
     conflict = _conflicting_start(c, words, low)
     if conflict:
         return conflict
+    if c.forever and c.until is not None:
+        return ParseError("Use `forever` or `until`, not both: `forever` has no end time.", EXAMPLE_FOREVER)
     if c.days is not None and c.delay is not None:
         return ParseError("A recurring snooze needs `at <time>`, not `in`.", EXAMPLE_RECURRING)
     if c.on_day is not None and c.delay is not None:
@@ -492,4 +503,5 @@ def parse(text: str, now: datetime, tz: str | _tzinfo) -> Spec | ParseError:
         tz=tz_name,
         days=c.days,
         platform=c.platform,
+        forever=c.forever,
     )

@@ -194,7 +194,9 @@ def render_echo(
         when = [format_when(first, zone, now)] if first else []
     if sched.every:
         when.append(f"every {format_minutes(sched.every)}")
-    if until:
+    if sched.forever:
+        when.append("until you answer")
+    elif until:
         stop = f"stops {format_when(until, zone, now, relative_to=first)} or after {cap_reminders} reminders"
         when.append(stop)
 

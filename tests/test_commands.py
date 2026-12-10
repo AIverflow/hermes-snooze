@@ -1581,3 +1581,48 @@ class CronThenTest(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForeverTest(Base):
+    def test_command_stores_forever_with_no_end_time(self):
+        s = self.create("Renew my passport in 1h every 24h forever")
+        self.assertTrue(s.schedule.forever)
+        self.assertIsNone(s.schedule.until)
+
+    def test_recurring_forever_has_no_span(self):
+        s = self.create("Take my pill at 8am daily forever")
+        self.assertTrue(s.schedule.forever)
+        self.assertIsNone(s.schedule.span)
+
+    def test_without_forever_the_cap_minutes_end_time_stays(self):
+        s = self.create("Renew my passport in 1h every 24h")
+        self.assertFalse(s.schedule.forever)
+        self.assertIsNotNone(s.schedule.until)
+
+    def test_tool_forever(self):
+        self.env = {
+            "HERMES_SESSION_PLATFORM": "telegram",
+            "HERMES_SESSION_CHAT_ID": "123",
+            "HERMES_SESSION_USER_ID": "42",
+        }
+        result = json.loads(
+            self.cmds.tool({"text": "Renew my passport", "first_at": "2026-11-07T16:00", "forever": True})
+        )
+        self.assertTrue(result["ok"])
+        s = self.store.load()[0]
+        self.assertTrue(s.schedule.forever)
+        self.assertIsNone(s.schedule.until)
+
+    def test_tool_forever_with_until_is_an_error(self):
+        self.env = {
+            "HERMES_SESSION_PLATFORM": "telegram",
+            "HERMES_SESSION_CHAT_ID": "123",
+            "HERMES_SESSION_USER_ID": "42",
+        }
+        result = json.loads(
+            self.cmds.tool(
+                {"text": "Renew", "first_at": "2026-11-07T16:00", "until": "2026-11-07T18:00", "forever": True}
+            )
+        )
+        self.assertIn("forever", result["error"])
+        self.assertEqual(self.store.load(), [])

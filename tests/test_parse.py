@@ -761,3 +761,26 @@ class PreciseErrorTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForeverTest(unittest.TestCase):
+    def test_forever_is_read_as_a_clause(self):
+        s = parse("Renew my passport in 1h every 24h forever")
+        self.assertEqual(s.text, "Renew my passport")
+        self.assertTrue(s.forever)
+        self.assertEqual(s.every, timedelta(hours=24))
+        self.assertIsNone(s.until)
+
+    def test_forever_works_in_any_clause_order(self):
+        self.assertEqual(
+            parse("Renew my passport forever in 1h every 24h"), parse("Renew my passport in 1h every 24h forever")
+        )
+
+    def test_without_forever_it_is_off(self):
+        self.assertFalse(parse("Wake up 8am 10m").forever)
+
+    def test_forever_with_until_is_an_error(self):
+        result = parse("Send the quote at 4pm every 15m until 6pm forever")
+        self.assertIsInstance(result, p.ParseError)
+        self.assertIn("forever", result.message)
+        self.assertIn("until", result.message)

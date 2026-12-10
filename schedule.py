@@ -108,7 +108,7 @@ def due(snooze: Snooze, now: datetime, cap_reminders: int) -> Action:
         return Action(MISS)
     if now < next_at:
         return Action(NOTHING)
-    if snooze.sent_count >= cap_reminders:
+    if snooze.sent_count >= cap_reminders and not snooze.schedule.forever:
         return Action(MISS)  # the user had one interval to answer the last reminder
     late = now - next_at
     return Action(SEND, late if late > LATE_GRACE else None)
@@ -134,9 +134,9 @@ def apply_later(snooze: Snooze, now: datetime, minutes: float, cap_reminders: in
     A time at or past `until` reopens the window: `until` becomes `every` times the reminders still
     allowed (`cap_reminders` minus sent, at least one) after it, so each of them is sent and the user
     still has one interval to answer the last. `cap_reminders` stays the hard limit. A time before
-    `until` leaves it alone.
+    `until` leaves it alone. A `forever` snooze has no cap, so it is never refused.
     """
-    if snooze.sent_count >= cap_reminders:
+    if snooze.sent_count >= cap_reminders and not snooze.schedule.forever:
         return None
     current = echo.from_iso(snooze.next_at)
     base = now

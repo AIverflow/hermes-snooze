@@ -65,6 +65,8 @@ Every example repeats its reminder every 5 to 30 minutes until you answer (`Ok`,
 → reply: done | later
 /snooze Cancel the streaming trial before it bills at 10:00 every 30m ok cancelled
 → reply: cancelled | later
+/snooze Renew my passport at 9am every 24h forever
+→ one reminder a day until you reply: Ok | later
 ```
 
 ### 2. With a follow-up action (`then`)
@@ -101,6 +103,7 @@ Type these after `/snooze <what>`, in any order; put `then` last. Details: [user
 | `daily` (or `everyday`) / `weekdays` / `every <days>` | Repeat every day, Monday to Friday, or on listed days (`monday-friday` is a range; `mon` works too) | `at 8am daily`, `at 8am weekdays`, `at 8am every monday,thursday` |
 | `on <day>` | One time, on the next such day | `at 9am on monday` |
 | `until <time>` | Stop reminding at this time | `until 18:00` |
+| `forever` | No time or reminder limit: remind until you answer | `every 24h forever` |
 | `via <platform>` | Send to that platform's home channel (`telegram` or `discord`) | `via discord` |
 | `ok <answer>` | Confirm with a word, an emoji, or choices (`a\|b\|c`); the reply must be exactly that | `ok done`, `ok ✅`, `ok merge\|review` |
 | `then <action>` | The agent does this after you confirm | `then run ./deploy.sh` |

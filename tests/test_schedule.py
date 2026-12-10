@@ -354,3 +354,18 @@ class PendingExpiryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForeverTest(unittest.TestCase):
+    def forever(self, **kw):
+        s = make(**kw)
+        s.schedule.forever = True
+        return s
+
+    def test_forever_keeps_sending_past_the_cap(self):
+        s = self.forever(sent_count=CAP * 50)
+        self.assertEqual(schedule.due(s, NOW, CAP), Action("send"))
+
+    def test_later_is_not_refused_past_the_cap(self):
+        s = self.forever(sent_count=CAP * 50)
+        self.assertEqual(schedule.apply_later(s, NOW, 30, CAP), NOW + timedelta(minutes=30))
